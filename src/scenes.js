@@ -1741,35 +1741,135 @@ function drawAct9FieldsHairWavesFinalMoon(ctx, W, H, t, assets, data) {
     }
   }
 
-  // 9E: Three luminous beaded sine-wave ribbons converging into harmony (151.8 - 158.6s)
-  if (t >= 151.8 && t <= 158.8) {
-    const a = smoothstep(151.8, 152.5, t) * (1 - smoothstep(157.8, 158.7, t));
-    const harmonize = easeInOutCubic(invLerp(153.6, 155.8, t));
-    const rightLimit = lerp(W + 30, W * 0.56, smoothstep(156.8, 158.5, t));
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.max(0.01, Math.min(r, w * 0.5, h * 0.5));
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
 
-    const strands = [
-      { color: '#fff3de', offset: -22, phase: 0.0 },
-      { color: '#f5b83c', offset: 0, phase: 2.1 },
-      { color: '#f29c78', offset: 22, phase: 4.2 },
-    ];
+  // 9E: Three luminous beaded sine-wave ribbons + Karaoke singing photo zooming out at 2:30 ("để tiếng hát hôm nay")
+  if (t >= 150.8 && t <= 158.8) {
+    const hasSingingPhoto = Boolean(assets && assets.singingPhoto);
+    const photoAlpha = hasSingingPhoto
+      ? smoothstep(150.8, 151.6, t) * (1 - smoothstep(156.8, 157.8, t))
+      : 0;
 
-    for (let s = 0; s < strands.length; s++) {
-      const st = strands[s];
-      const beads = 58;
-      for (let b = 0; b < beads; b++) {
-        const bx = (b / (beads - 1)) * rightLimit;
-        const ph = lerp(st.phase, 0.0, harmonize);
-        const yOff = lerp(0, st.offset, harmonize);
-        const wave = Math.sin(bx * 0.0085 - t * 3.1 + ph) * 68;
-        const by = H * 0.515 + wave + yOff;
+    if (hasSingingPhoto && photoAlpha > 0.01) {
+      const img = assets.singingPhoto;
+      const zoomMain = easeOutCubic(invLerp(150.8, 155.4, t));
+      const zoomDrift = invLerp(150.8, 157.8, t) * 0.08;
+      const scale = lerp(0.24, 0.96, zoomMain) + zoomDrift;
 
-        ctx.save();
-        ctx.globalAlpha = a * 0.92;
-        ctx.fillStyle = st.color;
+      const ratio = img.width > 0 ? img.height / img.width : 0.72;
+      const baseW = 860;
+      const baseH = Math.min(610, baseW * ratio);
+      const drawW = baseW * scale;
+      const drawH = baseH * scale;
+      const cx = W * 0.5;
+      const cy = H * 0.445;
+      const x = cx - drawW * 0.5;
+      const y = cy - drawH * 0.5;
+      const cornerR = Math.max(4, 28 * scale);
+
+      ctx.save();
+      ctx.globalAlpha = clamp(photoAlpha, 0, 1);
+
+      // Soft warm amber halo behind the expanding karaoke card
+      const glowR = safeRadius(Math.max(drawW, drawH) * 0.68);
+      const halo = ctx.createRadialGradient(cx, cy, Math.min(drawW, drawH) * 0.18, cx, cy, glowR);
+      halo.addColorStop(0, 'rgba(255,216,132,0.42)');
+      halo.addColorStop(0.6, 'rgba(235,148,72,0.16)');
+      halo.addColorStop(1, 'rgba(235,148,72,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clipped rounded portrait card
+      ctx.save();
+      drawRoundedRectPath(ctx, x, y, drawW, drawH, cornerR);
+      ctx.clip();
+      ctx.drawImage(img, x, y, drawW, drawH);
+
+      // Subtle warm edge vignette to blend smoothly into burnt-sienna dusk sky
+      const vigR = safeRadius(Math.max(drawW, drawH) * 0.72);
+      const vig = ctx.createRadialGradient(cx, cy, Math.min(drawW, drawH) * 0.34, cx, cy, vigR);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(54,18,8,0.28)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(x, y, drawW, drawH);
+      ctx.restore();
+
+      // Delicate double golden lacquer frame
+      ctx.strokeStyle = 'rgba(255,224,150,0.88)';
+      ctx.lineWidth = Math.max(1.8, 3.5 * Math.min(1, scale));
+      drawRoundedRectPath(ctx, x, y, drawW, drawH, cornerR);
+      ctx.stroke();
+
+      const inset = Math.max(4, 9 * Math.min(1, scale));
+      if (drawW > inset * 4 && drawH > inset * 4) {
+        ctx.strokeStyle = 'rgba(255,246,224,0.42)';
+        ctx.lineWidth = 1.5;
+        drawRoundedRectPath(ctx, x + inset, y + inset, drawW - inset * 2, drawH - inset * 2, Math.max(2, cornerR - inset));
+        ctx.stroke();
+      }
+
+      // Gentle floating golden sparkles around the frame corners
+      for (let k = 0; k < 8; k++) {
+        const sideX = k % 2 === 0 ? -1 : 1;
+        const sideY = k < 4 ? -1 : 1;
+        const sx = cx + sideX * (drawW * 0.5 + 14 + (k % 3) * 10) + Math.sin(t * 2.2 + k * 1.6) * 8;
+        const sy = cy + sideY * (drawH * 0.44 - (k % 3) * 18) + Math.cos(t * 1.9 + k * 1.4) * 10;
+        const sr = safeRadius(2.4 + 1.8 * Math.abs(Math.sin(t * 3.1 + k)));
+        ctx.fillStyle = k % 2 === 0 ? '#fff0b8' : '#f5b83c';
         ctx.beginPath();
-        ctx.arc(bx, by, safeRadius(9 + 2 * Math.sin(b * 0.4 + t * 4)), 0, Math.PI * 2);
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    const waveAlpha = smoothstep(151.8, 152.5, t) * (1 - smoothstep(157.8, 158.7, t));
+    if (waveAlpha > 0.01) {
+      const harmonize = easeInOutCubic(invLerp(153.6, 155.8, t));
+      const rightLimit = lerp(W + 30, W * 0.56, smoothstep(156.8, 158.5, t));
+      const waveCenterY = lerp(H * 0.515, H * 0.628, photoAlpha);
+      const waveAmp = lerp(68, 32, photoAlpha);
+
+      const strands = [
+        { color: '#fff3de', offset: -22, phase: 0.0 },
+        { color: '#f5b83c', offset: 0, phase: 2.1 },
+        { color: '#f29c78', offset: 22, phase: 4.2 },
+      ];
+
+      for (let s = 0; s < strands.length; s++) {
+        const st = strands[s];
+        const beads = 58;
+        for (let b = 0; b < beads; b++) {
+          const bx = (b / (beads - 1)) * rightLimit;
+          const ph = lerp(st.phase, 0.0, harmonize);
+          const yOff = lerp(0, st.offset, harmonize);
+          const wave = Math.sin(bx * 0.0085 - t * 3.1 + ph) * waveAmp;
+          const by = waveCenterY + wave + yOff;
+
+          ctx.save();
+          ctx.globalAlpha = waveAlpha * 0.92;
+          ctx.fillStyle = st.color;
+          ctx.beginPath();
+          ctx.arc(bx, by, safeRadius(9 + 2 * Math.sin(b * 0.4 + t * 4)), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       }
     }
   }

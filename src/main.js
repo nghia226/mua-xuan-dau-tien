@@ -49,6 +49,7 @@ const assets = {
   personRightShards: null,
   goldCouple: null,
   flowerCenter: null,
+  singingPhoto: null,
 };
 
 function loadFlowerCenterPhoto(url) {
@@ -526,6 +527,7 @@ loadCutoutPerson('./assets/person-left.png', 'personLeft', 'personLeftShards', 2
 loadCutoutPerson('./assets/person-right.png', 'personRight', 'personRightShards', 20260522);
 loadSimpleImage('./assets/gold-couple-sitting.png', 'goldCouple', 640);
 loadFlowerCenterPhoto('./assets/flower-center.jpg');
+loadSimpleImage('./assets/singing-photo.jpg', 'singingPhoto', 960);
 video.volume = Number(volumeSlider.value);
 buildSceneUI();
 syncMuteUI();
