@@ -30,7 +30,6 @@ const timelineTicks = document.getElementById('timeline-ticks');
 const timelineThumb = document.getElementById('timeline-thumb');
 const timelineTooltip = document.getElementById('timeline-tooltip');
 const sceneSelect = document.getElementById('scene-select');
-const btnCompare = document.getElementById('btn-compare');
 const btnRecord = document.getElementById('btn-record');
 const recordLabel = document.getElementById('record-label');
 const btnFullscreen = document.getElementById('btn-fullscreen');
@@ -383,11 +382,6 @@ async function toggleRecording() {
   await startPlayback();
 }
 
-function toggleCompare() {
-  const active = appEl.classList.toggle('compare');
-  btnCompare.classList.toggle('active', active);
-}
-
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
     appEl.requestFullscreen?.().catch(() => {});
@@ -420,7 +414,6 @@ sceneSelect.addEventListener('change', () => {
   seekTo(Number(sceneSelect.value));
 });
 
-btnCompare.addEventListener('click', toggleCompare);
 btnRecord.addEventListener('click', toggleRecording);
 btnFullscreen.addEventListener('click', toggleFullscreen);
 
@@ -487,8 +480,6 @@ window.addEventListener('keydown', (e) => {
   } else if (e.code === 'ArrowRight') {
     e.preventDefault();
     seekTo(currentTime + 5);
-  } else if (e.key === 'c' || e.key === 'C') {
-    toggleCompare();
   } else if (e.key === 'f' || e.key === 'F') {
     toggleFullscreen();
   } else if (e.key === 'm' || e.key === 'M') {

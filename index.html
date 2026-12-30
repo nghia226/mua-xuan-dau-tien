@@ -17,18 +17,16 @@
       <div class="stage-wrap" id="stage-wrap">
         <figure class="viewport canvas-panel" id="canvas-panel">
           <canvas id="stage" width="1080" height="1920"></canvas>
-          <figcaption class="panel-tag">Canvas 2D</figcaption>
         </figure>
 
-        <figure class="viewport ref-panel" id="ref-panel">
-          <video
-            id="source-video"
-            src="./1798602413072_195673343512379429_6266867546440768362.mp4"
-            preload="auto"
-            playsinline
-          ></video>
-          <figcaption class="panel-tag">Bản gốc (@devtart)</figcaption>
-        </figure>
+        <video
+          id="source-video"
+          class="audio-source"
+          src="./1798602413072_195673343512379429_6266867546440768362.mp4"
+          preload="auto"
+          playsinline
+          aria-hidden="true"
+        ></video>
 
         <div class="start-overlay" id="start-overlay">
           <div class="overlay-card">
@@ -89,10 +87,6 @@
           </div>
 
           <div class="controls-group right">
-            <button type="button" class="btn-chip" id="btn-compare" title="So sánh bản gốc (C)">
-              <span>So sánh bản gốc</span>
-            </button>
-
             <button type="button" class="btn-chip" id="btn-record" title="Ghi và tải xuống video WebM">
               <span class="rec-dot" id="rec-dot" aria-hidden="true"></span>
               <span id="record-label">Xuất WebM</span>
